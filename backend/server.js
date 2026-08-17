@@ -22,11 +22,9 @@ app.post('/chat', async (req, res) => {
       return res.status(400).json({ error: 'Invalid request: messages array is required.' });
     }
 
-    const apiKey = process.env.OPENROUTER_API_KEY || process.env.OPENAI_API_KEY;
-    const apiBase = process.env.OPENROUTER_API_KEY 
-      ? 'https://openrouter.ai/api/v1/chat/completions' 
-      : (process.env.OPENAI_API_BASE ? `${process.env.OPENAI_API_BASE}/chat/completions` : 'https://api.openai.com/v1/chat/completions');
-    const model = process.env.OPENROUTER_API_KEY ? 'openai/gpt-4o-mini' : 'gpt-4o-mini';
+    const apiKey = process.env.OPENROUTER_API_KEY;
+    const apiBase = 'https://openrouter.ai/api/v1/chat/completions';
+    const model = 'openai/gpt-4o-mini';
 
     if (!apiKey) {
       return res.status(500).json({ error: 'Server configuration error: API key not set.' });
@@ -57,6 +55,11 @@ app.post('/chat', async (req, res) => {
 
     // Extract reply from OpenAI / OpenRouter response format
     const reply = data.choices && data.choices[0] ? data.choices[0] : null;
+
+    if (!reply) {
+      return res.status(502).json({ error: 'AI provider returned no response.' });
+    }
+
     res.json({ reply });
   } catch (error) {
     console.error('Server error in /chat:', error);
